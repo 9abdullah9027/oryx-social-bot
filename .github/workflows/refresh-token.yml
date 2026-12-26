@@ -1,0 +1,47 @@
+name: Refresh Instagram Access Token
+
+on:
+  schedule:
+    # Run on the 1st of every month at 09:00 UTC (tokens last 60 days)
+    - cron: '0 9 1 * *'
+  workflow_dispatch:
+    # Allows manual execution from the GitHub Actions tab
+
+jobs:
+  refresh-token:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Verify REPO_SECRETS_TOKEN is configured
+        env:
+          GH_TOKEN: ${{ secrets.REPO_SECRETS_TOKEN }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "[ERROR] Missing REPO_SECRETS_TOKEN secret. Create a fine-grained PAT with 'Secrets: Read and write' for this repository and save it as REPO_SECRETS_TOKEN."
+            exit 1
+          fi
+
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Refresh Instagram Token
+        id: refresh
+        env:
+          INSTAGRAM_ACCESS_TOKEN: ${{ secrets.INSTAGRAM_ACCESS_TOKEN }}
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          DISCORD_BOT_USERNAME: ${{ vars.DISCORD_BOT_USERNAME || 'ORYX Social' }}
+        run: node src/scripts/refresh-token.js
+
+      - name: Update INSTAGRAM_ACCESS_TOKEN Secret
+        env:
+          GH_TOKEN: ${{ secrets.REPO_SECRETS_TOKEN }}
+          NEW_TOKEN: ${{ steps.refresh.outputs.new_token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh secret set INSTAGRAM_ACCESS_TOKEN --repo "$GH_REPO" --body "$NEW_TOKEN"
+          echo "[INFO] Updated INSTAGRAM_ACCESS_TOKEN secret successfully."

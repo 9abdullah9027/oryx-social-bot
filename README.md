@@ -218,13 +218,25 @@ The workflow schedule is configured with cron `* * * * *`. Note that GitHub Acti
 
 ## Token Maintenance
 
-Meta long-lived access tokens remain valid for 60 days. To inspect remaining validity or renew a token, run:
+Meta long-lived access tokens remain valid for 60 days. To inspect remaining validity or renew a token manually, run:
 
 ```bash
 node src/scripts/check-token.js --refresh
 ```
 
-After refreshing, update the `INSTAGRAM_ACCESS_TOKEN` secret in your GitHub repository settings.
+After refreshing manually, update the `INSTAGRAM_ACCESS_TOKEN` secret in your GitHub repository settings.
+
+### Automatic Monthly Refresh
+
+The repository includes `.github/workflows/refresh-token.yml`, which runs on the 1st of every month to refresh `INSTAGRAM_ACCESS_TOKEN` automatically (and sends a Discord warning if a refresh ever fails).
+
+Because GitHub's default `GITHUB_TOKEN` cannot update repository secrets, complete this one-time setup:
+
+1. In GitHub, go to **Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token**.
+2. Set **Repository access** to **Only select repositories** → select this repository.
+3. Under **Repository permissions**, set **Secrets** to **Read and write**.
+4. Copy the generated token and add it to this repository's secrets (**Settings → Secrets and variables → Actions → Repository secrets**) as **`REPO_SECRETS_TOKEN`**.
+5. Run **Refresh Instagram Access Token** manually once from the **Actions** tab to verify it works.
 
 ---
 

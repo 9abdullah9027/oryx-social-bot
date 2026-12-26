@@ -8,6 +8,7 @@
     "start": "node src/index.js",
     "test:webhook": "node src/scripts/test-webhook.js",
     "check:token": "node src/scripts/check-token.js",
+    "refresh:token": "node src/scripts/refresh-token.js",
     "test": "node --test test/*.test.js"
   },
   "keywords": [
